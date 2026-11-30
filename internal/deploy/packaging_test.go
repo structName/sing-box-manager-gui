@@ -350,7 +350,7 @@ func TestWorkflowsRunGoTestsWithSupportedToolchain(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read ci workflow: %v", err)
 	}
-	if !strings.Contains(string(ci), "go test ./...") {
+	if !strings.Contains(string(ci), "go test -p 1 ./...") {
 		t.Fatalf("CI workflow does not run Go tests")
 	}
 }

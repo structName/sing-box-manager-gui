@@ -8,7 +8,9 @@ Related: issue #28 · restore path #18 (`3cd7e40`) · stop restart loop on panel
 
 ## What the panel does today
 
-Two different listen layers can conflict. Behavior is intentional and **does not** terminate foreign processes.
+Two different listen layers can conflict. A port conflict alone never terminates the occupant.
+
+> **Known limitation:** the panel adopts any process whose name is exactly `sing-box` (`pgrep -x sing-box` in `internal/daemon/process.go`), writes its PID to `singbox.pid`, and may later send it `SIGTERM` on stop, restart, or auto-apply. A separate `sing-box.service` on the same host is affected; differently named binaries such as `sing-box-socks` are not.
 
 | Layer | Typical port | Code path | On conflict |
 |-------|--------------|-----------|-------------|
@@ -22,7 +24,7 @@ Implications:
 
 ### Do not auto-kill foreign `sing-box-socks`
 
-**Policy:** never automatically `kill` / `fuser -k` / `systemctl stop` a process that the panel did not start, including user-owned `sing-box-socks` (or any other SOCKS helper on the same ports).
+**Policy** (not yet met for processes named exactly `sing-box`, see the limitation above): never automatically `kill` / `fuser -k` / `systemctl stop` a process that the panel did not start, including user-owned `sing-box-socks` (or any other SOCKS helper on the same ports).
 
 Only the operator may free a port after confirming ownership. Automatic recovery must stay limited to: refuse start, surface the occupied endpoints, and avoid restart storms on the Web listen port.
 
@@ -69,7 +71,7 @@ sudo fuser -v 19090/tcp
 
 | Signal | Likely meaning |
 |--------|----------------|
-| Listener PID matches `~/.singbox-manager/singbox.pid` (or your `-data` dir `singbox.pid`) | **Panel-managed** sing-box |
+| Listener PID matches `~/.singbox-manager/singbox.pid` (or your `-data` dir `singbox.pid`) | **Panel-managed** sing-box, or an adopted process named exactly `sing-box`; confirm its command line with `ps` |
 | Listener is `sbm` on `-port` (default 19090) | **Panel Web** process |
 | Listener is `sing-box-socks`, another user’s `sing-box`, Docker, or unknown binary; PID **≠** `singbox.pid` | **External** occupancy — do not auto-kill |
 | `systemctl is-active singbox-manager` is active, but start still reports `入站端口被占用` | Panel is up; **inbound** ports are held elsewhere |

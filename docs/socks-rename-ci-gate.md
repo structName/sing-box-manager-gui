@@ -20,6 +20,6 @@ Socks → mihomo mapping and manual-node rename/delete cascade were green at mer
 make test-socks-rename-gate
 ```
 
-CI job `socks-rename-gate` runs the same target without a full frontend build. It calls `scripts/ensure-web-dist-stub.sh` so `//go:embed` succeeds (composes with [#27](https://github.com/structName/sing-box-manager-gui/issues/27) / PR #68; does not fight a committed stub).
+CI job `socks-rename-gate` runs the same target without a full frontend build. The tracked `web/dist/.gitkeep` satisfies `//go:embed` on a clean checkout ([#27](https://github.com/structName/sing-box-manager-gui/issues/27)).
 
 Related: #27, #29, #45.

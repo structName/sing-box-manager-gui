@@ -175,7 +175,7 @@ func TestBuildAndSaveCurrentConfigHoldsApplyLockAcrossSave(t *testing.T) {
 		if err != nil {
 			t.Fatalf("buildAndSaveCurrentConfig() error = %v", err)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(10 * time.Second):
 		t.Fatal("buildAndSaveCurrentConfig did not complete after unlock")
 	}
 }

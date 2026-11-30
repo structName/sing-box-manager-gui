@@ -39,17 +39,13 @@ jobs:
       - name: Check deployment sensitive data
         run: scripts/check-deployment-sensitive-data.sh
 
-      - name: Ensure web/dist embed stub
-        run: scripts/ensure-web-dist-stub.sh
-
       - name: Test backend
-        run: go test ./...
+        run: go test -p 1 ./...
 
       - name: Build backend
         run: |
           CGO_ENABLED=0 go build -buildvcs=false -o sbm ./cmd/sbm/
 
-  # Named regression gate for #23 / v0.2.22 (issue #63). Lightweight: no frontend build.
   socks-rename-gate:
     name: Socks mihomo + rename-cascade gate
     runs-on: ubuntu-latest
@@ -59,7 +55,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.25'
 
       - name: Socks/rename regression (make test-socks-rename-gate)
         run: make test-socks-rename-gate

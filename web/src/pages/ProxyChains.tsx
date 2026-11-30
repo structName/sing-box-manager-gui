@@ -60,7 +60,6 @@ interface ProxyChain {
   enabled: boolean;
 }
 
-// Inbound port fields needed to detect Tor bind (UseTorExit + TorChainID)
 interface InboundPortBind {
   id: string;
   enabled: boolean;
@@ -146,7 +145,7 @@ export default function ProxyChains() {
   const [testingChain, setTestingChain] = useState<string | null>(null);
   const [speedTestingChain, setSpeedTestingChain] = useState<string | null>(null);
   const [torDiagnosingChain, setTorDiagnosingChain] = useState<string | null>(null);
-  const [inboundPorts, setInboundPorts] = useState<InboundPortBind[]>([]);
+  const [inboundPorts, setInboundPorts] = useState<InboundPortBind[] | null>(null);
 
   // 创建/编辑 Modal
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -475,15 +474,13 @@ export default function ProxyChains() {
 
   const isTorChainTag = (tag: string) => tag === CHAIN_TOR_TAG;
 
-  // Mirrors builder activeTorChainIDs: enabled inbound + UseTorExit + TorChainID
   const boundTorChainIDs = new Set(
-    inboundPorts
+    (inboundPorts ?? [])
       .filter((port) => port.enabled && port.use_tor_exit && Boolean(port.tor_chain_id?.trim()))
       .map((port) => port.tor_chain_id!.trim())
   );
 
   const isTorChainBoundToInbound = (chainId: string) => boundTorChainIDs.has(chainId);
-
 
   const getCountryInfo = (tagOrCode: string) => {
     const code = tagOrCode.startsWith(CHAIN_COUNTRY_PREFIX)
@@ -841,7 +838,7 @@ export default function ProxyChains() {
                         {hasTor && (
                           <Chip size="sm" color="warning" variant="flat">独立 Tor 实例</Chip>
                         )}
-                        {hasTor && chain.enabled && !isTorChainBoundToInbound(chain.id) && (
+                        {hasTor && chain.enabled && inboundPorts && !isTorChainBoundToInbound(chain.id) && (
                           <Tooltip content="需在「入站端口」开启 UseTorExit 并绑定本链路的 TorChainID 后才会写入生成配置">
                             <Chip size="sm" color="default" variant="flat">未绑定入站 · 不会写入配置</Chip>
                           </Tooltip>

@@ -8,10 +8,9 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-# Keep a minimal embed stub committed so `go test ./internal/api` works on a clean checkout.
-# Full Vite output stays ignored; only index.html is tracked as the stub.
+!dist
 dist/*
-!dist/index.html
+!dist/.gitkeep
 dist-ssr
 *.local
 

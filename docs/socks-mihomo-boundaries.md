@@ -8,10 +8,10 @@ Operator-facing notes for closed [#23](https://github.com/structName/sing-box-ma
 |---------|---------------------|-----------------------------|-------|
 | SOCKS5 (`version` 5 / default) | `type: socks5` | `type: socks`, `version: "5"` | Full TCP; UDP ASSOCIATE when the remote supports it |
 | SOCKS4 (`version` 4) | `type: socks4` | `type: socks`, `version: "4"` | **TCP-only** — no UDP ASSOCIATE |
-| SOCKS4a (`socks4a://` URL or `version` 4a) | `type: socks4` | `type: socks`, `version: "4"` (aliases normalized) | Same TCP-only boundary as SOCKS4 |
+| SOCKS4a (`socks4a://` URL or `version` 4a) | `type: socks4` | `type: socks`, `version: "4a"` (aliases normalized) | Same TCP-only boundary as SOCKS4 |
 | UDP-over-TCP (UoT) | `udp-over-tcp: true` **only if** `Extra.udp_over_tcp` is enabled | sing-box `udp_over_tcp` from Extra when present | Not implied by SOCKS type alone; typically a SOCKS5 Extra |
 
-`socks4://` / `socks4a://` URL parse both store `Extra.version = "4"`. Builder aliases `socks4` / `socks4a` → version `"4"`. Mihomo mapping accepts Extra versions `"4"` and `"4a"` as `socks4`.
+`socks4://` stores `Extra.version = "4"` and `socks4a://` stores `"4a"` (remote DNS is preserved). Builder aliases `socks4` → `"4"` and `socks4a` → `"4a"`. `v0.2.22` predates this and collapses SOCKS4a to `"4"`. Mihomo mapping accepts Extra versions `"4"` and `"4a"` as `socks4`.
 
 ## Regression gate (keep referenced)
 
@@ -21,13 +21,13 @@ Minimum Socks → mihomo mapping coverage (already on main from #23):
 go test ./internal/speedtest -count=1 -run 'TestNodeToMihomoProxySocks'
 ```
 
-Named make target + CI job for the broader Socks/rename cascade ([#63](https://github.com/structName/sing-box-manager-gui/issues/63), open [PR #78](https://github.com/structName/sing-box-manager-gui/pull/78) — do not duplicate that job here):
+Named make target + CI job for the broader Socks/rename cascade ([#63](https://github.com/structName/sing-box-manager-gui/issues/63)):
 
 ```bash
 make test-socks-rename-gate
 ```
 
-Until #78 is on `main`, use the `go test … -run 'TestNodeToMihomoProxySocks'` command above. Related release-gate thread: [#29](https://github.com/structName/sing-box-manager-gui/issues/29).
+Related release-gate thread: [#29](https://github.com/structName/sing-box-manager-gui/issues/29).
 
 ## Optional live check (no VPS)
 

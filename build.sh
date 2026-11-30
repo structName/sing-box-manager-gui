@@ -50,7 +50,6 @@ build_frontend() {
 
     cd web
 
-    # 前端以 pnpm 为准（web/pnpm-lock.yaml）；勿用 npm 以免再生 package-lock.json
     if ! command -v pnpm &> /dev/null; then
         error "需要安装 pnpm（见 https://pnpm.io/installation）"
     fi

@@ -6,7 +6,7 @@
 
 | Line | Latest tag used here | Tip commit (short) | Notes |
 |------|----------------------|--------------------|-------|
-| Mainline | `v0.2.22` (draft release; equals `origin/main` at doc time) | `cc71a06` — merge of [#23](https://github.com/structName/sing-box-manager-gui/pull/23) | GitHub Releases publish Linux/macOS/Windows **amd64** artifacts from this line |
+| Mainline | `v0.2.22` (latest release, published 2026-10-10; `main` has since added #144 and #145) | `cc71a06` — merge of [#23](https://github.com/structName/sing-box-manager-gui/pull/23) | GitHub Releases publish Linux/macOS/Windows **amd64** artifacts from this line |
 | Windows beta | `v0.3.2-windows-beta` | `cd687d4` (2025-12-25 HKT) | Tags only — **no** GitHub Release assets for `v0.3.*-windows-beta` |
 
 Fork point: merge-base(`v0.2.22`, `v0.3.2-windows-beta`) = `74abd48` (*feat: update version*, 2025-12-24). Windows beta then added three commits (`c6c8786` Windows service/process support → theme CI fix → subscription UI fix). Mainline continued with Tor, AnyTLS, deployment, SOCKS/mihomo, #23 rename cascade, default-port change, SSR kernel embeds, etc.
@@ -28,7 +28,7 @@ Fork point: merge-base(`v0.2.22`, `v0.3.2-windows-beta`) = `74abd48` (*feat: upd
 | **Proxy node deployment workflow** | Yes (PR [#20](https://github.com/structName/sing-box-manager-gui/pull/20) / `197e198`, `internal/deploy/*`, `docs/proxy-node-deployment-verification.md`) | **No** | No `internal/deploy` / `internal/api/deployment*.go` on beta |
 | **SSR protocol + SSR-enabled kernel embeds** | Yes (`shadowsocksr` parser; `bundled_asset_*` incl. `bundled_asset_windows_amd64.go`) | **No** SSR parser; **no** `internal/kernel/bundled_asset_*` on beta tip | Tree listing per tag |
 | **Windows Task Scheduler / registry service manager** | **No** on this tip (`internal/daemon/windows.go` absent; `process.go` still Unix `pgrep` / `SIGHUP`) | **Yes** (`internal/daemon/windows.go`, `process_windows.go` from `c6c8786`) | Tree listing; commit `c6c8786` |
-| **Windows amd64 binary in CI/Release matrix** | Yes (`build.sh` / `.github/workflows/release.yml` build `windows/amd64`; e.g. `sbm-windows-amd64.exe` on `v0.2.21`) | Beta tags have **no** published Release; Windows support landed as source/CI changes on the beta branch | Releases API + workflows |
+| **Windows amd64 binary in CI/Release matrix** | Yes (`build.sh` / `.github/workflows/release.yml` build `windows/amd64`; e.g. `sbm-windows-amd64.exe` on `v0.2.22`) | Beta tags have **no** published Release; Windows support landed as source/CI changes on the beta branch | Releases API + workflows |
 | **Default web port** | `19090` (avoid Prometheus `9090`; `91fc5ba`) | `9090` | `cmd/sbm/main.go` per tag |
 | **Default data dir** | `~/.singbox-manager` | `~/.singbox-manager` (same flag default) | `cmd/sbm/main.go` |
 
