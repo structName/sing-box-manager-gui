@@ -125,7 +125,7 @@ Prefer stopping the owning service/unit over raw `-k` when one exists.
 
 ## Settings page
 
-Settings → **后台服务** shows sing-box as managed and running (with PID), stopped, or stopped with inbound ports held by another process. Occupied endpoints come from `port_conflicts` in `GET /api/service/status`, each with an `lsof` command to copy. An adopted process named exactly `sing-box` is still shown as managed.
+Settings → **后台服务** shows sing-box as managed and running (with PID), stopped, or stopped with inbound ports held by another process. Occupied endpoints come from `port_conflicts` in `GET /api/service/status`, each with an `lsof` command to copy. The card appears only where systemd or launchd is supported. An adopted process named exactly `sing-box` is still shown as managed.
 
 ---
 

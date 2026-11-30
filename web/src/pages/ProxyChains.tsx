@@ -29,6 +29,9 @@ const CHAIN_AUTO_LABEL = 'Auto 自动选择';
 const CHAIN_TOR_TAG = 'special:tor';
 const CHAIN_TOR_LABEL = 'Tor 网络';
 
+const hopOutboundTag = (chainName: string, chainId: string, tag: string, index: number) =>
+  tag === CHAIN_TOR_TAG ? `tor-chain-${chainId}` : `${chainName}-${index}-${tag}`;
+
 function getTorPlacementError(nodes: string[]): string {
   const torIndexes = nodes
     .map((nodeTag, index) => nodeTag === CHAIN_TOR_TAG ? index : -1)
@@ -514,7 +517,6 @@ export default function ProxyChains() {
         label: CHAIN_AUTO_LABEL,
         emoji: undefined,
         sourceName: '自动入口 · 全部节点',
-        copyTag: `${formData.name}-${tag}`,
       };
     }
 
@@ -523,7 +525,6 @@ export default function ProxyChains() {
         label: CHAIN_TOR_LABEL,
         emoji: undefined,
         sourceName: '特殊链路节点',
-        copyTag: CHAIN_TOR_LABEL,
       };
     }
 
@@ -534,7 +535,6 @@ export default function ProxyChains() {
         label: country ? `${country.name} 自动选择` : `${code} 自动选择`,
         emoji: country?.emoji,
         sourceName: `地区自动选择 · ${code}`,
-        copyTag: `${formData.name}-${tag}`,
       };
     }
 
@@ -543,7 +543,6 @@ export default function ProxyChains() {
       label: tag,
       emoji: node?.country_emoji,
       sourceName: node?.source_name,
-      copyTag: `${formData.name}-${tag}`,
     };
   };
 
@@ -868,7 +867,7 @@ export default function ProxyChains() {
                         {chain.nodes.map((nodeTag, index) => {
                           const nodeDisplay = getChainNodeDisplay(nodeTag);
                           const nodeHealth = health?.node_statuses?.find(ns => ns.tag === nodeTag);
-                          const outboundTag = isTorChainTag(nodeTag) ? `tor-chain-${chain.id}` : `${chain.name}-${index}-${nodeTag}`;
+                          const outboundTag = hopOutboundTag(chain.name, chain.id, nodeTag, index);
                           return (
                             <div key={index} className="flex items-center gap-2">
                               <Tooltip
@@ -1079,9 +1078,10 @@ export default function ProxyChains() {
                         {formData.nodes.map((tag, index) => (
                           <div key={index} className="flex items-center gap-2 text-xs">
                             <span className="text-gray-400">{index + 1}.</span>
-                            <span className="font-mono text-primary">{getChainNodeDisplay(tag).copyTag}</span>
-                            {index < formData.nodes.length - 1 && (
-                              <span className="text-gray-400">→ detour: {getChainNodeDisplay(formData.nodes[index + 1]).copyTag}</span>
+                            <span>{getChainNodeDisplay(tag).label}</span>
+                            <span className="font-mono text-primary">{hopOutboundTag(formData.name, editingChain?.id ?? '<链路 ID>', tag, index)}</span>
+                            {index > 0 && (
+                              <span className="text-gray-400">→ detour: {hopOutboundTag(formData.name, editingChain?.id ?? '<链路 ID>', formData.nodes[index - 1], index - 1)}</span>
                             )}
                           </div>
                         ))}

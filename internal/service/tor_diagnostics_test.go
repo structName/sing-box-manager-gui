@@ -310,3 +310,21 @@ func TestTorDiagnosticsTemporarySegmentUsesTruncatedChainAndCleansUp(t *testing.
 		}
 	}
 }
+
+func TestTorDiagnosticsSeparatesUnboundExitFromConfigFailure(t *testing.T) {
+	store, err := storage.NewJSONStore(t.TempDir())
+	if err != nil {
+		t.Fatalf("NewJSONStore() error = %v", err)
+	}
+	svc := NewTorDiagnosticsService(store)
+
+	full := svc.checkFullChain(context.Background(), storage.ProxyChain{ID: "unbound"})
+	if full.Status != "unhealthy" || !strings.HasPrefix(full.Error, "未启用 Tor 出口") {
+		t.Fatalf("unbound full chain = %#v", full)
+	}
+
+	segment := svc.checkTorSegment(context.Background(), storage.ProxyChain{ID: "no-tor", Nodes: []string{"entry"}})
+	if segment.Status != "unhealthy" || !strings.Contains(segment.Error, "配置生成失败") {
+		t.Fatalf("segment config failure = %#v", segment)
+	}
+}
