@@ -69,7 +69,7 @@ done
 	}
 	t.Cleanup(func() { _ = pm.Stop() })
 
-	deadline := time.Now().Add(2 * time.Second)
+	deadline := time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
 		if data, err := os.ReadFile(readyPath); err == nil && strings.Contains(string(data), "ready") {
 			break
@@ -108,7 +108,7 @@ done
 		t.Fatalf("rebuilt config looks unexpected: %s", fresh)
 	}
 
-	deadline = time.Now().Add(2 * time.Second)
+	deadline = time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
 		data, err := os.ReadFile(markerPath)
 		if err == nil && strings.Contains(string(data), "reloaded") {

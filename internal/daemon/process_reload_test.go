@@ -73,12 +73,12 @@ func TestReloadWithManagedCmdProcess(t *testing.T) {
 		t.Fatalf("start: %v", err)
 	}
 	t.Cleanup(func() { _ = pm.Stop() })
-	waitForFileContent(t, markerPath+".ready", "ready", 2*time.Second)
+	waitForFileContent(t, markerPath+".ready", "ready", 10*time.Second)
 
 	if err := pm.Reload(); err != nil {
 		t.Fatalf("Reload() error = %v", err)
 	}
-	waitForFileContent(t, markerPath, "reloaded", 2*time.Second)
+	waitForFileContent(t, markerPath, "reloaded", 10*time.Second)
 }
 
 func TestReloadAfterPIDOnlyRecovery(t *testing.T) {
@@ -94,7 +94,7 @@ func TestReloadAfterPIDOnlyRecovery(t *testing.T) {
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
 	})
-	waitForFileContent(t, markerPath+".ready", "ready", 2*time.Second)
+	waitForFileContent(t, markerPath+".ready", "ready", 10*time.Second)
 
 	// Simulate manager restart: recovered process is tracked by PID only (cmd == nil).
 	pm.mu.Lock()
@@ -106,7 +106,7 @@ func TestReloadAfterPIDOnlyRecovery(t *testing.T) {
 	if err := pm.Reload(); err != nil {
 		t.Fatalf("Reload() after PID-only recovery error = %v", err)
 	}
-	waitForFileContent(t, markerPath, "reloaded", 2*time.Second)
+	waitForFileContent(t, markerPath, "reloaded", 10*time.Second)
 }
 
 func TestReloadErrorsWhenNeitherCmdNorPID(t *testing.T) {

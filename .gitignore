@@ -3,8 +3,6 @@ dist
 web/node_modules
 web/node_modules/
 web/node_modules/*
-web/dist
-web/dist/
 web/dist/*
 .claude/config.json
 .atlas/
@@ -15,3 +13,5 @@ data/*
 sbm
 sublinkPro/
 .ace-tool/
+
+web/package-lock.json

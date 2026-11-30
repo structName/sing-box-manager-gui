@@ -16,7 +16,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.25'
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -40,8 +40,23 @@ jobs:
         run: scripts/check-deployment-sensitive-data.sh
 
       - name: Test backend
-        run: go test ./...
+        run: go test -p 1 ./...
 
       - name: Build backend
         run: |
           CGO_ENABLED=0 go build -buildvcs=false -o sbm ./cmd/sbm/
+
+  socks-rename-gate:
+    name: Socks mihomo + rename-cascade gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      - name: Socks/rename regression (make test-socks-rename-gate)
+        run: make test-socks-rename-gate
+

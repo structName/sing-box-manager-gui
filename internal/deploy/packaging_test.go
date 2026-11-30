@@ -341,8 +341,8 @@ func TestWorkflowsRunGoTestsWithSupportedToolchain(t *testing.T) {
 			t.Fatalf("read workflow %s: %v", workflowName, err)
 		}
 		text := string(workflow)
-		if !strings.Contains(text, "go-version: '1.24'") {
-			t.Fatalf("%s does not use the documented Go 1.24 toolchain", workflowName)
+		if !strings.Contains(text, "go-version: '1.25'") {
+			t.Fatalf("%s does not use the documented Go 1.25 toolchain", workflowName)
 		}
 	}
 
@@ -350,7 +350,7 @@ func TestWorkflowsRunGoTestsWithSupportedToolchain(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read ci workflow: %v", err)
 	}
-	if !strings.Contains(string(ci), "go test ./...") {
+	if !strings.Contains(string(ci), "go test -p 1 ./...") {
 		t.Fatalf("CI workflow does not run Go tests")
 	}
 }

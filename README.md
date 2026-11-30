@@ -44,6 +44,12 @@ A modern web-based management panel for [sing-box](https://github.com/SagerNet/s
   - Multi-hop proxy chain configuration
   - Country-based auto-selection
   - Custom outbound routing per inbound port
+  - Tor exit chains (see Tor bind contract below)
+
+- **Tor exit bind contract**
+  - A proxy chain that contains the Tor hop (`special:tor`) is **not** emitted into generated sing-box config merely because it is enabled.
+  - The builder only includes a Tor chain when at least one **enabled inbound port** has `UseTorExit` turned on and its `TorChainID` set to that chain (`activeTorChainIDs`).
+  - Unbound Tor chains stay in the UI for editing/diagnostics but produce no outbounds until an inbound binds them — avoiding surprise Tor instances.
 
 - **DNS Management**
   - Multiple DNS protocols (UDP, DoT, DoH)
@@ -73,6 +79,7 @@ A modern web-based management panel for [sing-box](https://github.com/SagerNet/s
   - Built-in SSR-enabled sing-box binary
   - Version checking and online updates
   - Multi-platform support (Linux, macOS, Windows)
+  - **Version lines:** mainline `v0.2.x` vs Windows beta `v0.3.x-windows-beta` — see [docs/windows-beta.md](docs/windows-beta.md) for the feature-alignment checklist (Tor, deployment, SOCKS/mihomo, #23 rename cascade, AnyTLS, service paths)
 
 ### Supported Protocols
 
@@ -87,6 +94,11 @@ A modern web-based management panel for [sing-box](https://github.com/SagerNet/s
 | TUIC | ✅ | ✅ | ✅ | ✅ |
 | SOCKS | ✅ | ✅ | ✅ | ✅ |
 
+> **SOCKS / mihomo boundaries** ([#45](https://github.com/structName/sing-box-manager-gui/issues/45)):
+> - **SOCKS4 / SOCKS4a** are **TCP-only**. Speed-test mapping sends them to mihomo as `socks4` (no UDP ASSOCIATE). Prefer SOCKS5 when UDP or UDP-over-TCP is required.
+> - **UDP-over-TCP (UoT)** is forwarded to mihomo (`udp-over-tcp`) **only** when node `Extra.udp_over_tcp` is enabled (`true` or `{enabled: true}`); it is not implied by protocol type alone.
+> - Regression gate: `make test-socks-rename-gate` (see [docs/socks-mihomo-boundaries.md](docs/socks-mihomo-boundaries.md)).
+
 ### Screenshots
 
 ![Dashboard](docs/screenshots/dashbord.png)
@@ -100,6 +112,8 @@ A modern web-based management panel for [sing-box](https://github.com/SagerNet/s
 #### Pre-built Binaries
 
 Download from [Releases](https://github.com/structName/sing-box-manager-gui/releases) page.
+
+> **Windows note:** mainline releases may ship `sbm-windows-amd64.exe`, but that is **not** the same feature set as tags `v0.3.*-windows-beta`. Read [docs/windows-beta.md](docs/windows-beta.md) before choosing a build.
 
 #### Build from Source
 
@@ -157,6 +171,11 @@ VERSION=1.0.0 ./build.sh all         # Custom version
 
 After starting, open `http://localhost:19090` in your browser.
 
+**Ops / troubleshooting**
+
+- [Daemon / sing-box port-conflict recovery](docs/daemon-port-conflict-recovery.md) — diagnose inbound or Web port clashes (e.g. foreign `sing-box-socks` on 1080); do **not** auto-kill user-owned listeners.
+
+
 ### Configuration
 
 **Data Directory Structure:**
@@ -212,14 +231,14 @@ This project bundles a custom sing-box build with ShadowsocksR support. The SSR-
 
 ### Tech Stack
 
-- **Backend:** Go 1.24+, Gin, gopsutil, GORM (SQLite)
+- **Backend:** Go 1.25+, Gin, gopsutil, GORM (SQLite)
 - **Frontend:** React 19, TypeScript, NextUI v2, Tailwind CSS, Zustand, Recharts
 - **Speed Test:** mihomo (Clash Meta) library for proxy adapter
 - **Build:** Single binary with embedded frontend via `go:embed`
 
 ### Requirements
 
-- Go 1.24+ (for building)
+- Go 1.25+ (for building)
 - Node.js 18+ / pnpm (for building frontend)
 - sing-box (bundled with SSR support)
 
@@ -269,6 +288,12 @@ MIT License
   - 多跳代理链配置
   - 按国家自动选择
   - 每个入站端口可配置独立出站
+  - Tor 出口链路（见下方绑定约定）
+
+- **Tor 出口绑定约定**
+  - 包含 Tor 跳（`special:tor`）的代理链路**不会**仅因「已启用」就写入生成的 sing-box 配置。
+  - 仅当至少有一个**已启用入站端口**打开 `UseTorExit` 并将其 `TorChainID` 绑定到该链路时，构建器才会通过 `activeTorChainIDs` 把该 Tor 链路写入出站。
+  - 未绑定的 Tor 链路仍可在 UI 中编辑与诊断，但不会产生出站，也不会拉起 Tor 实例。
 
 - **DNS 管理**
   - 多种 DNS 协议（UDP、DoT、DoH）
@@ -298,6 +323,7 @@ MIT License
   - 内置支持 SSR 的 sing-box 二进制文件
   - 版本检查与在线更新
   - 多平台支持（Linux、macOS、Windows）
+  - **版本线说明：** 主线 `v0.2.x` 与 Windows beta `v0.3.x-windows-beta` 功能并不对齐，详见 [docs/windows-beta.md](docs/windows-beta.md)（Tor / 部署工作流 / SOCKS mihomo / #23 重命名级联 / AnyTLS / 服务路径差异）
 
 ### 支持的协议
 
@@ -312,6 +338,11 @@ MIT License
 | TUIC | ✅ | ✅ | ✅ | ✅ |
 | SOCKS | ✅ | ✅ | ✅ | ✅ |
 
+> **SOCKS / mihomo 边界**（[#45](https://github.com/structName/sing-box-manager-gui/issues/45)）：
+> - **SOCKS4 / SOCKS4a** 仅 **TCP**。测速映射到 mihomo 的 `socks4`（无 UDP ASSOCIATE）。需要 UDP 或 UDP-over-TCP 时请用 SOCKS5。
+> - **UDP-over-TCP（UoT）** 仅在节点 `Extra.udp_over_tcp` 开启时传给 mihomo（`udp-over-tcp`）；不会因协议类型自动启用。
+> - 回归门槛：`make test-socks-rename-gate`（详见 [docs/socks-mihomo-boundaries.md](docs/socks-mihomo-boundaries.md)）。
+
 ### 截图
 
 ![仪表盘](docs/screenshots/dashbord.png)
@@ -325,6 +356,8 @@ MIT License
 #### 预编译二进制文件
 
 从 [Releases](https://github.com/structName/sing-box-manager-gui/releases) 页面下载。
+
+> **Windows 说明：** 主线 Release 可能提供 `sbm-windows-amd64.exe`，但其功能集与 `v0.3.*-windows-beta` 标签不同。选型前请阅读 [docs/windows-beta.md](docs/windows-beta.md)。
 
 #### 从源码构建
 
@@ -382,6 +415,11 @@ VERSION=1.0.0 ./build.sh all         # 自定义版本号
 
 启动后，在浏览器中打开 `http://localhost:19090`。
 
+**运维 / 排障**
+
+- [守护进程 / sing-box 端口冲突恢复](docs/daemon-port-conflict-recovery.md) — 诊断入站或 Web 端口占用（例如用户自建 `sing-box-socks` 占 1080）；**勿**自动杀掉非面板托管进程。
+
+
 ### 配置
 
 **数据目录结构：**
@@ -437,14 +475,14 @@ VERSION=1.0.0 ./build.sh all         # 自定义版本号
 
 ### 技术栈
 
-- **后端：** Go 1.24+、Gin、gopsutil、GORM（SQLite）
+- **后端：** Go 1.25+、Gin、gopsutil、GORM（SQLite）
 - **前端：** React 19、TypeScript、NextUI v2、Tailwind CSS、Zustand、Recharts
 - **测速：** mihomo（Clash Meta）库作为代理适配器
 - **构建：** 通过 `go:embed` 将前端嵌入单一二进制文件
 
 ### 环境要求
 
-- Go 1.24+（用于构建）
+- Go 1.25+（用于构建）
 - Node.js 18+ / pnpm（用于构建前端）
 - sing-box（已内置，支持 SSR）
 
