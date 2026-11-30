@@ -117,6 +117,7 @@ export interface ServiceStatus {
   pid: number;
   version: string;
   sbm_version: string;
+  port_conflicts?: string[];
 }
 
 export interface ProcessStats {

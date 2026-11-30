@@ -131,7 +131,7 @@ func (s *TorDiagnosticsService) checkFullChain(ctx context.Context, chain storag
 		return TorDiagnosticCheck{
 			Status: "unhealthy",
 			Method: "main_inbound",
-			Error:  fmt.Sprintf("post-proxy/full-chain failure: %v", err),
+			Error:  fmt.Sprintf("未启用 Tor 出口: %v", err),
 		}
 	}
 
@@ -175,7 +175,7 @@ func (s *TorDiagnosticsService) findBoundTorInbound(chainID string) (string, err
 func (s *TorDiagnosticsService) defaultSegmentChecker(ctx context.Context, chain storage.ProxyChain) (TorDiagnosticCheck, error) {
 	configPath, workDir, proxyAddr, cleanup, err := s.writeTemporarySegmentConfig(chain)
 	if err != nil {
-		return TorDiagnosticCheck{}, err
+		return TorDiagnosticCheck{}, fmt.Errorf("配置生成失败: %w", err)
 	}
 	defer cleanup()
 

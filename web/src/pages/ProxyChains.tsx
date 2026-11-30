@@ -868,11 +868,14 @@ export default function ProxyChains() {
                         {chain.nodes.map((nodeTag, index) => {
                           const nodeDisplay = getChainNodeDisplay(nodeTag);
                           const nodeHealth = health?.node_statuses?.find(ns => ns.tag === nodeTag);
+                          const outboundTag = isTorChainTag(nodeTag) ? `tor-chain-${chain.id}` : `${chain.name}-${index}-${nodeTag}`;
                           return (
                             <div key={index} className="flex items-center gap-2">
                               <Tooltip
-                                content={nodeHealth?.error || (nodeHealth?.latency ? `${nodeHealth.latency}ms` : '')}
-                                isDisabled={!nodeHealth?.error && !nodeHealth?.latency}
+                                content={[
+                                  `出站 tag：${outboundTag}`,
+                                  nodeHealth?.error || (nodeHealth?.latency ? `${nodeHealth.latency}ms` : ''),
+                                ].filter(Boolean).join(' · ')}
                                 color={nodeHealth?.error ? 'danger' : 'default'}
                               >
                                 <Chip

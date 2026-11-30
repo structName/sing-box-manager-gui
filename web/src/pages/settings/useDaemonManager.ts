@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { daemonApi } from '../../api';
 import { toast } from '../../components/Toast';
+import { useStore } from '../../store';
 import type { DaemonStatus } from './types';
 
 function getApiErrorMessage(error: unknown, fallback: string) {
@@ -10,6 +11,7 @@ function getApiErrorMessage(error: unknown, fallback: string) {
 
 export function useDaemonManager() {
   const [daemonStatus, setDaemonStatus] = useState<DaemonStatus | null>(null);
+  const { serviceStatus, fetchServiceStatus } = useStore();
 
   const fetchDaemonStatus = async () => {
     try {
@@ -22,7 +24,8 @@ export function useDaemonManager() {
 
   useEffect(() => {
     fetchDaemonStatus();
-  }, []);
+    fetchServiceStatus();
+  }, [fetchServiceStatus]);
 
   const installDaemon = async () => {
     try {
@@ -67,5 +70,5 @@ export function useDaemonManager() {
     }
   };
 
-  return { daemonStatus, installDaemon, uninstallDaemon, restartDaemon };
+  return { daemonStatus, serviceStatus, installDaemon, uninstallDaemon, restartDaemon };
 }

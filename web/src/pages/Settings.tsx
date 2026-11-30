@@ -36,7 +36,7 @@ function LoadingState() {
 
 export default function Settings() {
   const { formData, setFormData, handleSave } = useSettingsForm();
-  const { daemonStatus, installDaemon, restartDaemon, uninstallDaemon } = useDaemonManager();
+  const { daemonStatus, serviceStatus, installDaemon, restartDaemon, uninstallDaemon } = useDaemonManager();
   const {
     kernelInfo,
     releases,
@@ -138,6 +138,7 @@ export default function Settings() {
           />
           <DaemonCard
             daemonStatus={daemonStatus}
+            serviceStatus={serviceStatus}
             onInstall={installDaemon}
             onRestart={restartDaemon}
             onUninstall={uninstallDaemon}
