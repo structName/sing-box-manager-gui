@@ -2196,6 +2196,9 @@ func (s *Server) getServiceStatus(c *gin.Context) {
 		"skipped_nodes":  skipSlice(nodes),
 		"skipped_chains": skipSlice(chains),
 	}
+	if conflicts := s.processManager.InboundPortConflicts(); len(conflicts) > 0 {
+		data["port_conflicts"] = conflicts
+	}
 	if warning := formatConfigSkipWarning(&builder.ValidatedConfig{SkippedNodes: nodes, SkippedChains: chains}); warning != "" {
 		data["warning"] = warning
 	}

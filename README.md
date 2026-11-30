@@ -50,6 +50,7 @@ A modern web-based management panel for [sing-box](https://github.com/SagerNet/s
   - A proxy chain that contains the Tor hop (`special:tor`) is **not** emitted into generated sing-box config merely because it is enabled.
   - The builder only includes a Tor chain when at least one **enabled inbound port** has `UseTorExit` turned on and its `TorChainID` set to that chain (`activeTorChainIDs`).
   - Unbound Tor chains stay in the UI for editing/diagnostics but produce no outbounds until an inbound binds them — avoiding surprise Tor instances.
+  - Isolation when testing: the Tor-segment diagnostic runs its own temporary sing-box (temp directory, random `127.0.0.1` port, TUN and Clash API off) and never touches the running process. The full-chain diagnostic goes through the bound inbound of the running process, which regular chains share; use a separate `-data` directory and `-port` to test without affecting them.
 
 - **DNS Management**
   - Multiple DNS protocols (UDP, DoT, DoH)
@@ -294,6 +295,7 @@ MIT License
   - 包含 Tor 跳（`special:tor`）的代理链路**不会**仅因「已启用」就写入生成的 sing-box 配置。
   - 仅当至少有一个**已启用入站端口**打开 `UseTorExit` 并将其 `TorChainID` 绑定到该链路时，构建器才会通过 `activeTorChainIDs` 把该 Tor 链路写入出站。
   - 未绑定的 Tor 链路仍可在 UI 中编辑与诊断，但不会产生出站，也不会拉起 Tor 实例。
+  - 联调隔离：Tor 段诊断使用独立的临时 sing-box（临时目录、随机 `127.0.0.1` 端口、关闭 TUN 与 Clash API），不影响正在运行的进程。完整链路诊断会经过运行中进程的绑定入站，与普通链路共用该进程；如需互不影响，请用独立的 `-data` 目录和 `-port` 启动另一个面板。
 
 - **DNS 管理**
   - 多种 DNS 协议（UDP、DoT、DoH）

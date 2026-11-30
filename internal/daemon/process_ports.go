@@ -46,10 +46,24 @@ func (pm *ProcessManager) waitForProcessExit(pid int, exitCh chan struct{}) erro
 	return fmt.Errorf("等待 sing-box 退出超时, PID: %d", pid)
 }
 
-func (pm *ProcessManager) ensureInboundPortsAvailable() error {
+func (pm *ProcessManager) InboundPortConflicts() []string {
+	pm.mu.RLock()
+	defer pm.mu.RUnlock()
+
+	if pm.running {
+		return nil
+	}
+	occupied, err := pm.occupiedInboundEndpoints()
+	if err != nil {
+		return nil
+	}
+	return occupied
+}
+
+func (pm *ProcessManager) occupiedInboundEndpoints() ([]string, error) {
 	inbounds, err := pm.loadPortCheckInbounds()
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	var occupied []string
@@ -59,6 +73,14 @@ func (pm *ProcessManager) ensureInboundPortsAvailable() error {
 		}
 	}
 
+	return occupied, nil
+}
+
+func (pm *ProcessManager) ensureInboundPortsAvailable() error {
+	occupied, err := pm.occupiedInboundEndpoints()
+	if err != nil {
+		return err
+	}
 	if len(occupied) > 0 {
 		return fmt.Errorf("入站端口被占用: %s", strings.Join(occupied, ", "))
 	}

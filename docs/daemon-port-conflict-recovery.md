@@ -123,9 +123,9 @@ Prefer stopping the owning service/unit over raw `-k` when one exists.
 
 ---
 
-## UI follow-up (deferred)
+## Settings page
 
-Settings → **后台服务** (`DaemonCard`) today reports **sbm systemd/launchd install state** only. It does **not** yet distinguish “panel-managed sing-box running” vs “inbound port held by an external process”. That needs API + ownership signals beyond a copy tweak; tracked as a follow-up to #28 rather than bundled here.
+Settings → **后台服务** shows sing-box as managed and running (with PID), stopped, or stopped with inbound ports held by another process. Occupied endpoints come from `port_conflicts` in `GET /api/service/status`, each with an `lsof` command to copy. The card appears only where systemd or launchd is supported. An adopted process named exactly `sing-box` is still shown as managed.
 
 ---
 

@@ -1,7 +1,7 @@
 import { Button, Card, CardBody, CardHeader, Chip, Input, Switch } from '@nextui-org/react';
 import { FileDown, FileUp, Pencil, Plus, Server, Trash2 } from 'lucide-react';
 import type { ChangeEvent, RefObject } from 'react';
-import type { HostEntry, Settings as SettingsType } from '../../store';
+import type { HostEntry, ServiceStatus, Settings as SettingsType } from '../../store';
 import type { DaemonStatus } from './types';
 
 interface DnsSettingsCardProps {
@@ -28,6 +28,7 @@ interface BackupCardProps {
 
 interface DaemonCardProps {
   daemonStatus: DaemonStatus | null;
+  serviceStatus: ServiceStatus | null;
   onInstall: () => void;
   onRestart: () => void;
   onUninstall: () => void;
@@ -199,10 +200,12 @@ export function BackupCard({
   );
 }
 
-export function DaemonCard({ daemonStatus, onInstall, onRestart, onUninstall }: DaemonCardProps) {
+export function DaemonCard({ daemonStatus, serviceStatus, onInstall, onRestart, onUninstall }: DaemonCardProps) {
   if (!daemonStatus?.supported) {
     return null;
   }
+
+  const portConflicts = serviceStatus?.port_conflicts ?? [];
 
   return (
     <Card className="border border-slate-200/60 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -221,6 +224,32 @@ export function DaemonCard({ daemonStatus, onInstall, onRestart, onUninstall }: 
             服务模式会在关闭终端后继续保留 Web 管理界面，并在崩溃后自动拉起。
           </p>
         </div>
+        {serviceStatus && (
+          <div className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+            <div className="flex flex-wrap items-center gap-2">
+              <span>sing-box</span>
+              <Chip
+                size="sm"
+                variant="flat"
+                color={serviceStatus.running ? 'success' : portConflicts.length > 0 ? 'warning' : 'default'}
+              >
+                {serviceStatus.running
+                  ? `面板托管运行中 · PID ${serviceStatus.pid}`
+                  : portConflicts.length > 0
+                    ? '未运行 · 入站端口被外部进程占用'
+                    : '未运行'}
+              </Chip>
+            </div>
+            {portConflicts.map((endpoint) => (
+              <p key={endpoint}>
+                {endpoint}：
+                <code className="select-all break-all">
+                  lsof -nP -iTCP:{endpoint.slice(endpoint.lastIndexOf(':') + 1)} -sTCP:LISTEN
+                </code>
+              </p>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           {daemonStatus.installed ? (
             <>
